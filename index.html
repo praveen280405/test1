@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>My Python Game (PyScript)</title>
+  <link rel="stylesheet" href="https://pyscript.net/latest/pyscript.css" />
+  <script defer src="https://pyscript.net/latest/pyscript.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 1rem; }
+    pre { background:#f6f6f6; padding:1rem; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <h1>Play my Python game</h1>
+  <p>Notes: browser `prompt()` is used for `input()` — click OK/Cancel to respond.</p>
+
+  <!-- Area where PyScript `print()` goes -->
+  <py-script output="game-output">
+  import builtins
+  from js import window
+
+  # Monkeypatch input() to use the browser prompt (so your existing code works)
+  def browser_input(prompt=""):
+      # window.prompt shows a simple input dialog
+      result = window.prompt(prompt)
+      # convert JS null to Python None
+      if result is None:
+          return ""
+      return str(result)
+
+  builtins.input = browser_input
+
+  # ---- paste your game classes here (exactly as in your file) ----
+  class board:
+      def __init__(self, size):
+          self.size = size
+          self.grid = [['- ' for i in range(size)] for _ in range(size)]
+          self.position = [size - 1] * size
+
+      def printgrind(self):
+          self.str = ""
+          for i in range(self.size):
+              for j in range(self.size):
+                  self.str += (self.grid[i][j])
+              print(self.str)
+              self.str = ""
+
+      def fillcolor(self, column, color):
+          for i in range(len(color)):
+              row = (self.position[column - 1])
+              if (row >= 0):
+                  self.grid[row][column - 1] = color[i] + " "
+                  self.left(row, column - 1)
+                  self.right(row, column - 1)
+                  self.center(row, column - 1)
+                  self.bottom(row, column - 1)
+                  self.lefttop(row, column - 1)
+                  self.leftbottom(row, column - 1)
+                  self.position[column - 1] -= 1
+                  if (column == self.size):
+                      column = 1
+                  else:
+                      column += 1
+              else:
+                  return False
+          return True
+
+      def left(self, row, column):
+          if (column > 1):
+              if (self.grid[row][column] == self.grid[row][column - 1] and
+                      self.grid[row][column] == self.grid[row][column - 2]):
+                  self.grid[row][column] = "- "
+                  self.grid[row][column - 1] = "- "
+                  self.getdown(row, column - 1)
+                  self.grid[row][column - 2] = "- "
+                  self.getdown(row, column - 2)
+                  self.position[column] += 1
+                  self.position[column - 1] += 1
+                  self.position[column - 2] += 1
+
+      def right(self, row, column):
+          if (column < self.size - 2):
+              if (self.grid[row][column] == self.grid[row][column + 1] and
+                      self.grid[row][column] == self.grid[row][column + 2]):
+                  self.grid[row][column] = "- "
+                  self
